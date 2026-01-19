@@ -3,6 +3,7 @@ import 'package:foodyman/domain/di/dependency_manager.dart';
 import 'package:foodyman/domain/interface/products.dart';
 import 'package:foodyman/infrastructure/models/models.dart';
 import 'package:foodyman/infrastructure/models/request/product_request.dart';
+import 'package:foodyman/infrastructure/repository/repository_helper.dart';
 import 'package:foodyman/infrastructure/models/request/search_product.dart';
 import 'package:foodyman/infrastructure/models/response/all_products_response.dart';
 import 'package:foodyman/infrastructure/services/local_storage.dart';
@@ -40,22 +41,18 @@ class ProductsRepository implements ProductsRepositoryFacade {
         'currency_id': LocalStorage.getSelectedCurrency()?.id,
       'lang': LocalStorage.getLanguage()?.locale,
     };
-    try {
-      final client = dioHttp.client(requireAuth: false);
-      final response = await client.get(
-        '/api/v1/rest/products/$uuid',
-        queryParameters: data,
-      );
-      return ApiResult.success(
-        data: SingleProductResponse.fromJson(response.data),
-      );
-    } catch (e) {
-      debugPrint('==> get product details failure: $e');
-      return ApiResult.failure(
-        error: AppHelpers.errorHandler(e),
-        statusCode: NetworkExceptions.getDioStatus(e),
-      );
-    }
+
+    return RepositoryHelper.fetchWithCache(
+      cacheKey: RepositoryHelper.generateCacheKey('/api/v1/rest/products/$uuid', data),
+      fetch: () {
+        final client = dioHttp.client(requireAuth: false);
+        return client.get(
+          '/api/v1/rest/products/$uuid',
+          queryParameters: data,
+        );
+      },
+      fromJson: (data) => SingleProductResponse.fromJson(data),
+    );
   }
 
   @override
@@ -63,22 +60,18 @@ class ProductsRepository implements ProductsRepositoryFacade {
       {String? shopId, required int page, required int categoryId}) async {
     final data =
         ProductRequest(shopId: shopId!, page: page, categoryId: categoryId);
-    try {
-      final client = dioHttp.client(requireAuth: false);
-      final response = await client.get(
-        '/api/v1/rest/products/paginate',
-        queryParameters: data.toJsonByCategory(),
-      );
-      return ApiResult.success(
-        data: ProductsPaginateResponse.fromJson(response.data),
-      );
-    } catch (e) {
-      debugPrint('==> getProductsByCategoryPaginate id failure: $e');
-      return ApiResult.failure(
-        error: AppHelpers.errorHandler(e),
-        statusCode: NetworkExceptions.getDioStatus(e),
-      );
-    }
+
+    return RepositoryHelper.fetchWithCache(
+      cacheKey: RepositoryHelper.generateCacheKey('/api/v1/rest/products/paginate/category', data.toJsonByCategory()),
+      fetch: () {
+        final client = dioHttp.client(requireAuth: false);
+        return client.get(
+          '/api/v1/rest/products/paginate',
+          queryParameters: data.toJsonByCategory(),
+        );
+      },
+      fromJson: (data) => ProductsPaginateResponse.fromJson(data),
+    );
   }
 
   @override
@@ -87,47 +80,40 @@ class ProductsRepository implements ProductsRepositoryFacade {
     required int page,
   }) async {
     final data = ProductRequest(shopId: shopId!, page: page);
-    try {
-      final client = dioHttp.client(requireAuth: false);
-      final response = await client.get(
-        '/api/v1/rest/products/paginate',
-        queryParameters: data.toJson(),
-      );
-      return ApiResult.success(
-        data: ProductsPaginateResponse.fromJson(response.data),
-      );
-    } catch (e) {
-      debugPrint('==> getProductsPaginate failure: $e');
-      return ApiResult.failure(
-        error: AppHelpers.errorHandler(e),
-        statusCode: NetworkExceptions.getDioStatus(e),
-      );
-    }
+
+    return RepositoryHelper.fetchWithCache(
+      cacheKey: RepositoryHelper.generateCacheKey('/api/v1/rest/products/paginate', data.toJson()),
+      fetch: () {
+        final client = dioHttp.client(requireAuth: false);
+        return client.get(
+          '/api/v1/rest/products/paginate',
+          queryParameters: data.toJson(),
+        );
+      },
+      fromJson: (data) => ProductsPaginateResponse.fromJson(data),
+    );
   }
 
   @override
   Future<ApiResult<AllProductsResponse>> getAllProducts({
     required String shopId,
   }) async {
-    try {
-      final client = dioHttp.client(requireAuth: false);
-      final response = await client.get(
-        '/api/v1/rest/shops/$shopId/products',
-        queryParameters: {
-          "lang": LocalStorage.getLanguage()?.locale,
-          "currency_id": LocalStorage.getSelectedCurrency()?.id
-        },
-      );
-      return ApiResult.success(
-        data: AllProductsResponse.fromJson(response.data),
-      );
-    } catch (e,s) {
-      debugPrint('==> getAllProducts failure: $e, $s');
-      return ApiResult.failure(
-        error: AppHelpers.errorHandler(e),
-        statusCode: NetworkExceptions.getDioStatus(e),
-      );
-    }
+    final params = {
+      "lang": LocalStorage.getLanguage()?.locale,
+      "currency_id": LocalStorage.getSelectedCurrency()?.id
+    };
+
+    return RepositoryHelper.fetchWithCache(
+      cacheKey: RepositoryHelper.generateCacheKey('/api/v1/rest/shops/$shopId/products', params),
+      fetch: () {
+        final client = dioHttp.client(requireAuth: false);
+        return client.get(
+          '/api/v1/rest/shops/$shopId/products',
+          queryParameters: params,
+        );
+      },
+      fromJson: (data) => AllProductsResponse.fromJson(data),
+    );
   }
 
   @override
@@ -153,22 +139,17 @@ class ProductsRepository implements ProductsRepositoryFacade {
           'brand_ids[$i]': brands?[i]
     };
 
-    try {
-      final client = dioHttp.client(requireAuth: false);
-      final response = await client.get(
-        '/api/v1/rest/shops/$shopId/products/paginate',
-        queryParameters: data,
-      );
-      return ApiResult.success(
-        data: ProductsPaginateResponse.fromJson(response.data),
-      );
-    } catch (e) {
-      debugPrint('==> getProductsByCategoryPaginate id failure: $e');
-      return ApiResult.failure(
-        error: AppHelpers.errorHandler(e),
-        statusCode: NetworkExceptions.getDioStatus(e),
-      );
-    }
+    return RepositoryHelper.fetchWithCache(
+      cacheKey: RepositoryHelper.generateCacheKey('/api/v1/rest/shops/$shopId/products/paginate', data),
+      fetch: () {
+        final client = dioHttp.client(requireAuth: false);
+        return client.get(
+          '/api/v1/rest/shops/$shopId/products/paginate',
+          queryParameters: data,
+        );
+      },
+      fromJson: (data) => ProductsPaginateResponse.fromJson(data),
+    );
   }
 
   @override
@@ -177,22 +158,18 @@ class ProductsRepository implements ProductsRepositoryFacade {
     required int page,
   }) async {
     final data = ProductRequest(shopId: shopId!, page: page);
-    try {
-      final client = dioHttp.client(requireAuth: false);
-      final response = await client.get(
-        '/api/v1/rest/shops/$shopId/products/recommended/paginate',
-        queryParameters: data.toJsonPopular(),
-      );
-      return ApiResult.success(
-        data: ProductsPaginateResponse.fromJson(response.data),
-      );
-    } catch (e) {
-      debugPrint('==> getProductsPopularPaginate failure: $e');
-      return ApiResult.failure(
-        error: AppHelpers.errorHandler(e),
-        statusCode: NetworkExceptions.getDioStatus(e),
-      );
-    }
+
+    return RepositoryHelper.fetchWithCache(
+      cacheKey: RepositoryHelper.generateCacheKey('/api/v1/rest/shops/$shopId/products/recommended/paginate', data.toJsonPopular()),
+      fetch: () {
+        final client = dioHttp.client(requireAuth: false);
+        return client.get(
+          '/api/v1/rest/shops/$shopId/products/recommended/paginate',
+          queryParameters: data.toJsonPopular(),
+        );
+      },
+      fromJson: (data) => ProductsPaginateResponse.fromJson(data),
+    );
   }
 
   @override
