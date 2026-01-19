@@ -1,0 +1,66 @@
+[
+  {
+    "feature": "Collaborative Group Cart",
+    "description": "Enable multiple users to join a shared 'party' cart via a unique link or QR code. Users can add items simultaneously, view who added what, and split the bill at checkout. This leverages existing Cart and Auth infrastructure.",
+    "tags": [
+      "Frontend",
+      "Backend",
+      "UI",
+      "Mobile",
+      "Database"
+    ],
+    "value_proposition": "Increases average order value (AOV) and user acquisition through social sharing. Solves the pain point of ordering food/groceries for groups."
+  },
+  {
+    "feature": "Visual Product Search (AI Lens)",
+    "description": "Implement an image recognition feature allowing users to take a photo of a dish or product to find exact matches or similar items within the marketplace. Integrates with the search module.",
+    "tags": [
+      "Frontend",
+      "Mobile",
+      "API"
+    ],
+    "value_proposition": "Reduces friction in product discovery and enhances user engagement with modern, 'cool' technology."
+  },
+  {
+    "feature": "Shoppable Stories (Live Commerce)",
+    "description": "Upgrade the existing 'Story Page' to support interactive video content. Users can tap on tagged products within a story or live stream to add them directly to their cart without leaving the immersive view.",
+    "tags": [
+      "Frontend",
+      "UI",
+      "UX",
+      "Mobile"
+    ],
+    "value_proposition": "Capitalizes on social commerce trends, significantly boosting conversion rates from browsing/entertainment to purchase."
+  },
+  {
+    "feature": "Smart Subscription Management",
+    "description": "Allow users to set up recurring orders for consumable goods (e.g., weekly grocery staples) with customizable delivery intervals and auto-payment execution.",
+    "tags": [
+      "Backend",
+      "Database",
+      "Mobile"
+    ],
+    "value_proposition": "Generates predictable recurring revenue and increases customer retention by automating routine purchases."
+  },
+  {
+    "feature": "Hyper-Local Geofenced Offers",
+    "description": "Utilize background location services to trigger push notifications with exclusive flash deals when a user enters a specific radius of a partner store.",
+    "tags": [
+      "Mobile",
+      "API",
+      "Frontend"
+    ],
+    "value_proposition": "Drives immediate impulse purchases and physical foot traffic to partner stores, utilizing the app's existing map/location capabilities."
+  },
+  {
+    "feature": "Voice-Command Shopping Assistant",
+    "description": "Integrate a voice interface for hands-free product searching, order status checking, and navigation within the app.",
+    "tags": [
+      "Mobile",
+      "UX",
+      "Frontend",
+      "API"
+    ],
+    "value_proposition": "improves accessibility and convenience, catering to users in 'on-the-go' scenarios."
+  }
+]
