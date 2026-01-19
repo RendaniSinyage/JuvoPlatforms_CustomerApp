@@ -3,6 +3,7 @@ import 'package:foodyman/infrastructure/models/data/address_information.dart';
 import 'package:foodyman/infrastructure/models/data/address_old_data.dart';
 import 'package:foodyman/infrastructure/models/models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../models/response/driver_show_response.dart';
 import 'storage_keys.dart';
 
@@ -323,5 +324,6 @@ abstract class LocalStorage {
     deleteAddressSelected();
     deleteAddressInformation();
     deleteBoard();
+    Hive.box('cache').clear();
   }
 }

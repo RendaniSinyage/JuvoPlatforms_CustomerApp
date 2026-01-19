@@ -12,6 +12,7 @@ import 'package:foodyman/infrastructure/models/response/branches_response.dart';
 import 'package:foodyman/app_constants.dart';
 import 'package:foodyman/infrastructure/services/app_helpers.dart';
 import 'package:foodyman/infrastructure/services/local_storage.dart';
+import 'package:foodyman/infrastructure/repository/repository_helper.dart';
 import 'package:foodyman/domain/handlers/handlers.dart';
 import '../models/data/filter_model.dart';
 import '../models/data/story_data.dart';
@@ -46,21 +47,18 @@ class ShopsRepository implements ShopsRepositoryFacade {
     double longitude,
   ) async {
     final data = {'clientLocation': '$latitude,$longitude'};
-    try {
-      final client = dioHttp.client(requireAuth: false);
-      final response = await client.get(
-        '/api/v1/rest/shops/nearby',
-        queryParameters: data,
-      );
-      return ApiResult.success(
-        data: ShopsPaginateResponse.fromJson(response.data),
-      );
-    } catch (e) {
-      debugPrint('==> get nearby shops failure: $e');
-      return ApiResult.failure(
-          error: AppHelpers.errorHandler(e),
-          statusCode: NetworkExceptions.getDioStatus(e));
-    }
+
+    return RepositoryHelper.fetchWithCache(
+      cacheKey: RepositoryHelper.generateCacheKey('/api/v1/rest/shops/nearby', data),
+      fetch: () {
+        final client = dioHttp.client(requireAuth: false);
+        return client.get(
+          '/api/v1/rest/shops/nearby',
+          queryParameters: data,
+        );
+      },
+      fromJson: (data) => ShopsPaginateResponse.fromJson(data),
+    );
   }
 
   @override
@@ -80,56 +78,57 @@ class ShopsRepository implements ShopsRepositoryFacade {
         verify: verify,
         deals: filterModel?.isDeal,
         take: filterModel?.offer);
-    try {
-      final client = dioHttp.client(requireAuth: false);
-      final response = await client.get(
-        '/api/v1/rest/shops/paginate',
-        queryParameters: data.toJson(),
-      );
-      return ApiResult.success(
-        data: ShopsPaginateResponse.fromJson(response.data),
-      );
-    } catch (e) {
-      debugPrint('==> get all shops failure: $e');
-      return ApiResult.failure(
-          error: AppHelpers.errorHandler(e),
-          statusCode: NetworkExceptions.getDioStatus(e));
-    }
+
+    return RepositoryHelper.fetchWithCache(
+      cacheKey: RepositoryHelper.generateCacheKey('/api/v1/rest/shops/paginate', data.toJson()),
+      fetch: () {
+        final client = dioHttp.client(requireAuth: false);
+        return client.get(
+          '/api/v1/rest/shops/paginate',
+          queryParameters: data.toJson(),
+        );
+      },
+      fromJson: (data) => ShopsPaginateResponse.fromJson(data),
+    );
   }
 
   @override
   Future<ApiResult<BranchResponse>> getShopBranch({required int uuid}) async {
-    try {
-      final client = dioHttp.client(requireAuth: false);
-      final response = await client.get(
-        '/api/v1/rest/branches?lang=en&shop_id=$uuid&page=1&perPage=100',
-      );
-      return ApiResult.success(
-        data: BranchResponse.fromJson(response.data),
-      );
-    } catch (e) {
-      return ApiResult.failure(
-          error: AppHelpers.errorHandler(e),
-          statusCode: NetworkExceptions.getDioStatus(e));
-    }
+    // Manually constructing params map because the original code embedded params in URL string
+    final params = {
+      'lang': 'en',
+      'shop_id': uuid,
+      'page': 1,
+      'perPage': 100
+    };
+
+    return RepositoryHelper.fetchWithCache(
+      cacheKey: RepositoryHelper.generateCacheKey('/api/v1/rest/branches', params),
+      fetch: () {
+        final client = dioHttp.client(requireAuth: false);
+        return client.get(
+          '/api/v1/rest/branches',
+          queryParameters: params
+        );
+      },
+      fromJson: (data) => BranchResponse.fromJson(data),
+    );
   }
 
   @override
   Future<ApiResult<SingleShopResponse>> getSingleShop(
       {required String uuid}) async {
     final data = OnlyShopRequest();
-    try {
-      final client = dioHttp.client(requireAuth: false);
-      final response = await client.get('/api/v1/rest/shops/$uuid',
-          queryParameters: data.toJson());
-      return ApiResult.success(
-        data: SingleShopResponse.fromJson(response.data),
-      );
-    } catch (e) {
-      return ApiResult.failure(
-          error: AppHelpers.errorHandler(e),
-          statusCode: NetworkExceptions.getDioStatus(e));
-    }
+
+    return RepositoryHelper.fetchWithCache(
+      cacheKey: RepositoryHelper.generateCacheKey('/api/v1/rest/shops/$uuid', data.toJson()),
+      fetch: () {
+        final client = dioHttp.client(requireAuth: false);
+        return client.get('/api/v1/rest/shops/$uuid',
+            queryParameters: data.toJson());
+      },
+      fromJson: (data) => SingleShopResponse.fromJson(data),
+    );
   }
 
   @override

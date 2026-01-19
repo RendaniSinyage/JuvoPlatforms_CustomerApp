@@ -7,6 +7,7 @@ import 'package:foodyman/infrastructure/models/request/cart_request.dart';
 import 'package:foodyman/domain/di/dependency_manager.dart';
 import 'package:foodyman/domain/handlers/network_exceptions.dart';
 import 'package:foodyman/infrastructure/services/app_helpers.dart';
+import 'package:foodyman/infrastructure/repository/repository_helper.dart';
 import '../services/local_storage.dart';
 
 class CartRepository implements CartRepositoryFacade {
@@ -100,22 +101,18 @@ class CartRepository implements CartRepositoryFacade {
         'currency_id': LocalStorage.getSelectedCurrency()?.id,
       'lang': LocalStorage.getLanguage()?.locale,
     };
-    try {
-      final client = dioHttp.client(requireAuth: true);
-      final response = await client.get(
-        '/api/v1/dashboard/user/cart',
-        queryParameters: data,
-      );
-      return ApiResult.success(
-        data: CartModel.fromJson(response.data),
-      );
-    } catch (e) {
-      debugPrint('==> get open getCart failure: $e');
-      return ApiResult.failure(
-        error: AppHelpers.errorHandler(e),
-        statusCode: NetworkExceptions.getDioStatus(e),
-      );
-    }
+
+    return RepositoryHelper.fetchWithCache(
+      cacheKey: RepositoryHelper.generateCacheKey('/api/v1/dashboard/user/cart', data),
+      fetch: () {
+        final client = dioHttp.client(requireAuth: true);
+        return client.get(
+          '/api/v1/dashboard/user/cart',
+          queryParameters: data,
+        );
+      },
+      fromJson: (data) => CartModel.fromJson(data),
+    );
   }
 
   @override
